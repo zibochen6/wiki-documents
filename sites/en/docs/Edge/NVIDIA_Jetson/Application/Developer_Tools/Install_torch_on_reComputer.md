@@ -165,6 +165,20 @@ import torch
 print(torch.cuda.is_available())
 ```
 
+On a reComputer Super with **Orin NX 16 GB, JetPack 7.2.1 and torch 2.12.1+cu132**, a developer reported a compute capability 8.7 warning even though a CUDA matrix multiplication succeeded. If you see this warning after installation, run a small operation in the same Python environment as your application:
+
+```python
+import torch
+
+print(torch.__version__, torch.version.cuda, torch.cuda.is_available())
+if torch.cuda.is_available():
+    print(torch.cuda.get_device_name(0), torch.cuda.get_device_capability(0))
+    x = torch.ones((16, 16), device="cuda")
+    print((x @ x)[0, 0].item())  # Expected: 16.0
+```
+
+A result of `16.0` confirms that this build ran that operation on the GPU. Test the operation your application needs next. If the check fails, keep the first error together with your board, JetPack and torch versions. [Developer report and follow-up](https://github.com/iuliaferoli/jetson-jp7.2-install/issues/2).
+
 </TabItem>
 </Tabs>
 
